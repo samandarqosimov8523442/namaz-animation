@@ -16,3 +16,4 @@ BACKUP-*
 skills/*/youtube-token*.json
 **/youtube-token*.json
 **/*.db
+public/*.aac
