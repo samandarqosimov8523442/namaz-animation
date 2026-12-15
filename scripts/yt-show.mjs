@@ -1,0 +1,20 @@
+import fs from 'node:fs/promises';
+const SECRET = 'C:/Users/UZLIDER/.config/opencode/skills/youtube-autopilot/client_secret.json';
+const TOKEN = process.env.YOUTUBE_TOKEN_PATH || 'C:/Users/UZLIDER/.config/opencode/skills/youtube-autopilot/youtube-token.json';
+const secret = JSON.parse(await fs.readFile(SECRET, 'utf8'));
+const oauth = secret.installed ?? secret.web;
+let token = JSON.parse(await fs.readFile(TOKEN, 'utf8'));
+const res = await fetch('https://oauth2.googleapis.com/token', {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({client_id: oauth.client_id, client_secret: oauth.client_secret, refresh_token: token.refresh_token, grant_type: 'refresh_token'})});
+const body = await res.json();
+token = {...token, ...body};
+const id = process.argv[2];
+const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id=${id}`, {headers: {authorization: `Bearer ${token.access_token}`}});
+const j = await r.json();
+const s = j.items?.[0];
+if (!s) { console.log(JSON.stringify(j)); process.exit(1); }
+console.log('TITLE: ' + s.snippet.title);
+console.log('LANG: ' + s.snippet.defaultLanguage);
+console.log('PRIVACY: ' + s.status.privacyStatus + (s.status.publishAt ? ' · PUBLIC AT: ' + s.status.publishAt : ''));
+console.log('TAGS: ' + (s.snippet.tags || []).join(', '));
+console.log('---DESC---');
+console.log(s.snippet.description);

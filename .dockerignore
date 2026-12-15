@@ -1,0 +1,12 @@
+node_modules
+node_modules/.cache
+.cache
+out
+**/*.mp4
+**/*.webm
+**/*.mov
+**/*.log
+.git
+.gitignore
+*.zip
+BACKUP-*

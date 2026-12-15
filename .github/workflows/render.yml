@@ -1,0 +1,56 @@
+name: Render video
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: Remotion kompozitsiya nomi
+        required: false
+        default: RamadanEn
+      audio:
+        description: Ovoz fayli (repo ichidagi yo'l; bo'sh bo'lsa ovozsiz render)
+        required: false
+        default: ''
+      out:
+        description: Natija fayli
+        required: false
+        default: out/cloud-render.mp4
+      chunk:
+        description: Bir bo'lakdagi kadrlar soni
+        required: false
+        default: '126'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install deps
+        run: npm ci || npm install
+
+      - name: Ensure Chrome Headless Shell
+        run: npx remotion browser ensure
+
+      - name: Render
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+          AUDIO: ${{ inputs.audio }}
+          OUT: ${{ inputs.out }}
+          CHUNK: ${{ inputs.chunk }}
+          REMOTION_CONCURRENCY: 4
+        run: node scripts/render-cloud.mjs
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-video
+          path: ${{ inputs.out }}
+          retention-days: 3
+          compression-level: 0
