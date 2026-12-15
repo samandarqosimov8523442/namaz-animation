@@ -33,7 +33,7 @@ jobs:
           cache: npm
 
       - name: Install deps
-        run: npm ci || npm install
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
       - name: Ensure Chrome Headless Shell
         run: npx remotion browser ensure
