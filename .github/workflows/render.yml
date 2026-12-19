@@ -35,6 +35,14 @@ jobs:
       - name: Install deps
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffprobe -version | head -n 1
+
       - name: Ensure Chrome Headless Shell
         run: npx remotion browser ensure
 

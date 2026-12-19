@@ -42,10 +42,20 @@ const probeFrames = async (file) => {
   const {execFile} = await import('node:child_process');
   const {promisify} = await import('node:util');
   const exec = promisify(execFile);
-  const {stdout} = await exec(FFMPEG.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1'), [
-    '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', file,
-  ]);
-  return Number(String(stdout).trim()) || 0;
+  const probe = FFMPEG.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1');
+  let stdout;
+  try {
+    ({stdout} = await exec(probe, [
+      '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', file,
+    ]));
+  } catch (e) {
+    throw new Error(`${probe} ishlamadi (${e.code || e.message}) - ffmpeg/ffprobe o'rnatilganini tekshiring`);
+  }
+  const n = Number(String(stdout).trim());
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error(`${probe} kadr sonini qaytarmadi (stdout=${JSON.stringify(String(stdout).trim())})`);
+  }
+  return n;
 };
 
 console.log(`render-cloud: ${composition}, kadr=${totalFrames}, chunk=${step}, concurrency=${concurrency}`);
@@ -70,7 +80,12 @@ for (const {start, end} of chunks) {
   }
   console.log(`chunk ${start}-${end}`);
   await run('npx', ['remotion', 'render', composition, file, `--frames=${start}-${end}`, '--muted', '--image-format=jpeg', '--jpeg-quality=95', `--concurrency=${concurrency}`, '--codec=h264']);
-  const got = await probeFrames(file).catch(() => 0);
+  let got;
+  try {
+    got = await probeFrames(file);
+  } catch (e) {
+    throw new Error(`chunk ${start}: tekshiruv xato: ${e.message}`);
+  }
   if (got !== want) throw new Error(`chunk ${start}: ${got}/${want} kadr`);
 }
 
