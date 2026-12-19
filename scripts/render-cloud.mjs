@@ -15,6 +15,8 @@ const out = arg('out', process.env.OUT || 'out/cloud-render.mp4');
 const totalFrames = Number(arg('frames', process.env.TOTAL_FRAMES || 0)) || await readTotalFrames();
 const step = Number(arg('step', process.env.CHUNK || 126));
 const concurrency = Number(arg('concurrency', process.env.REMOTION_CONCURRENCY || 4));
+// Sokin kadrlarda sahna 33s (standart) dan uzoq chizilishi mumkin — runner sekin (GPU yo'q).
+const frameTimeout = arg('timeout', process.env.FRAME_TIMEOUT || '180000');
 const partsDir = path.join('out', `cloud-parts-${composition}`);
 
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -79,14 +81,19 @@ for (const {start, end} of chunks) {
     await fs.rm(file, {force: true});
   }
   console.log(`chunk ${start}-${end}`);
-  await run('npx', ['remotion', 'render', composition, file, `--frames=${start}-${end}`, '--muted', '--image-format=jpeg', '--jpeg-quality=95', `--concurrency=${concurrency}`, '--codec=h264']);
-  let got;
-  try {
-    got = await probeFrames(file);
-  } catch (e) {
-    throw new Error(`chunk ${start}: tekshiruv xato: ${e.message}`);
+  let ok = false;
+  for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
+    try {
+      await run('npx', ['remotion', 'render', composition, file, `--frames=${start}-${end}`, '--muted', '--image-format=jpeg', '--jpeg-quality=95', `--concurrency=${concurrency}`, '--codec=h264', `--timeout=${frameTimeout}`]);
+      const n = await probeFrames(file).catch(() => -1);
+      if (n === want) ok = true;
+      else console.log(`chunk ${start}: ${n}/${want}, qayta urinish ${attempt}`);
+    } catch (e) {
+      console.log(`chunk ${start}: urinish ${attempt} xato: ${e.message}`);
+    }
+    if (!ok) await fs.rm(file, {force: true}).catch(() => {});
   }
-  if (got !== want) throw new Error(`chunk ${start}: ${got}/${want} kadr`);
+  if (!ok) throw new Error(`chunk ${start}: 3 urinishdan keyin ham bo'lmadi`);
 }
 
 const listFile = path.join(partsDir, 'list.txt');

@@ -46,6 +46,14 @@ jobs:
       - name: Ensure Chrome Headless Shell
         run: npx remotion browser ensure
 
+      - name: Restore render parts
+        uses: actions/cache@v4
+        with:
+          path: out/cloud-parts-${{ inputs.composition }}
+          key: parts-${{ inputs.composition }}-${{ github.run_id }}
+          restore-keys: |
+            parts-${{ inputs.composition }}-
+
       - name: Render
         env:
           COMPOSITION: ${{ inputs.composition }}
@@ -53,6 +61,7 @@ jobs:
           OUT: ${{ inputs.out }}
           CHUNK: ${{ inputs.chunk }}
           REMOTION_CONCURRENCY: 4
+          FRAME_TIMEOUT: 180000
         run: node scripts/render-cloud.mjs
 
       - name: Upload result
