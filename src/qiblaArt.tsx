@@ -606,8 +606,8 @@ export const Biruni: React.FC<A> = ({n}) => {
 export const GreatCircle: React.FC<A> = ({n}) => {
   const p = ease(prog(n, 8, 64));
   const cx = 380, cy = 262, r = 180;
-  const [ax, ay] = polar(cx, cy, r * 0.92, 145);
-  const [bx, by] = polar(cx, cy, r * 0.92, 55);
+  const [ax, ay] = polar(cx, cy, r * 0.84, 145);
+  const [bx, by] = polar(cx, cy, r * 0.84, 55);
   return (
     <g>
       <circle cx={cx} cy={cy} r={r + 26} fill="none" stroke={BLUE} strokeWidth={1.2} strokeDasharray="2 10" opacity={0.5} />
@@ -620,9 +620,9 @@ export const GreatCircle: React.FC<A> = ({n}) => {
       ))}
       {/* yoyning "qutb" nuqtasi va katta aylana tekisligi */}
       <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.34} fill="none" stroke={BLUE} strokeWidth={2} opacity={0.55} transform={`rotate(-26 ${cx} ${cy})`} />
-      <path d={`M${ax.toFixed(1)},${ay.toFixed(1)} Q${(cx + 10).toFixed(1)},${(cy - r * 1.02).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`} fill="none" stroke={GOLD2} strokeWidth={5.5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
-      <circle cx={ax} cy={ay} r={11} fill={GOLD2} />
-      <circle cx={bx} cy={by} r={11} fill={GOLD2} />
+      <path d={`M${ax.toFixed(1)},${ay.toFixed(1)} Q${(cx + 6).toFixed(1)},${(cy - r * 0.9).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`} fill="none" stroke={GOLD2} strokeWidth={5.5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
+      <circle cx={ax} cy={ay} r={10} fill={GOLD2} />
+      <circle cx={bx} cy={by} r={10} fill={GOLD2} />
       <Label x={ax + 28} y={ay + 40} size={22} c={CREAM} ls={0}>A</Label>
       <Label x={bx + 28} y={by - 22} size={22} c={CREAM} ls={0}>B</Label>
       <Label x={380} y={494} size={24} c={BLUE}>GREAT-CIRCLE ARC</Label>
@@ -705,7 +705,7 @@ export const TwoCities: React.FC<A> = ({n}) => {
 
 // 20. Deyarli orqama-orqa
 export const Opposite: React.FC<A> = ({n}) => {
-  const cx = 380, cy = 264, r = 166;
+  const cx = 380, cy = 238, r = 158;
   const p = ease(prog(n, 6, 50));
   return (
     <g>
@@ -713,17 +713,15 @@ export const Opposite: React.FC<A> = ({n}) => {
       <ellipse cx={cx} cy={cy} rx={r * 0.42} ry={r} fill="none" stroke={GOLD} strokeWidth={1} opacity={0.35} />
       <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.3} fill="none" stroke={GOLD} strokeWidth={1} opacity={0.35} />
       <KaabaMini x={380} y={cy + 4} s={0.62} />
-      <circle cx={380} cy={cy} r={52} fill="none" stroke={GOLD2} strokeWidth={1.6} strokeDasharray="4 8" opacity={0.5} />
-      {/* A — tepada, pastga qarab */}
-      <Person x={380} y={84} s={0.78} c={CREAM} />
-      <ArrowLine x1={380} y1={128} x2={380} y2={128 + 50 * p} c={GOLD2} w={6} p={p} head={18} />
-      {/* B — pastda, tepaga qarab */}
-      <g transform="translate(380,452) scale(1,-1)">
-        <Person x={0} y={0} s={0.78} c={BLUE} />
-      </g>
-      <ArrowLine x1={380} y1={410} x2={380} y2={410 - 50 * p} c={BLUE} w={6} p={p} head={18} />
-      <Label x={270} y={92} size={24} c={CREAM} ls={0}>A</Label>
-      <Label x={270} y={462} size={24} c={BLUE} ls={0}>B</Label>
+      <circle cx={380} cy={cy} r={50} fill="none" stroke={GOLD2} strokeWidth={1.6} strokeDasharray="4 8" opacity={0.5} />
+      {/* A — globus tepasida, qiblaga (pastga) qarab */}
+      <Person x={380} y={82} s={0.76} c={CREAM} />
+      <ArrowLine x1={380} y1={124} x2={380} y2={124 + 46 * p} c={GOLD2} w={6} p={p} head={18} />
+      {/* B — globus ostida, qiblaga (tepaga) qarab */}
+      <Person x={380} y={516} s={0.76} c={BLUE} />
+      <ArrowLine x1={380} y1={446} x2={380} y2={446 - 46 * p} c={BLUE} w={6} p={p} head={18} />
+      <Label x={262} y={104} size={24} c={CREAM} ls={0}>A</Label>
+      <Label x={262} y={508} size={24} c={BLUE} ls={0}>B</Label>
       <Star8 x={92} y={110} r={9} c={BLUE} o={0.7} rot={n * 0.4} />
       <Star8 x={684} y={420} r={8} c={GOLD} o={0.6} rot={-n * 0.3} />
     </g>

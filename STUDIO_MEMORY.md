@@ -139,3 +139,38 @@ Bu ro'yxat **majburiy** — takrorlangan ma'lum-xato yondashuv qaytarilmaydi.
 ### Saboq: yarim render kadrlari va manba drifti
 - Yarim kadrlarni o'chirmaslik kerak (Remotion ularsiz 0 dan boshlaydi).
 - Eski mp4 ni "tayyor" deb qabul qilishdan oldin ffprobe bilan kadr sonini tekshirish: `out\tawakkul-en-1080x1920.mp4` bir marta 8.38s (250/1086 kadr) bo'lib qolgan edi.
+
+## 2026-12-16 - Koma 2.5D skill, HyperFrames uslub kloni (Fil voqeasi)
+
+### Muvaffaqiyat: Koma 2.5D pipeline o'rnatildi va ishladi
+- To'liq link: https://github.com/code-frames/codeframes-anime-25d-character (MIT). Skill: `skills\anime-25d-character`; loyiha: `anime-25d\project`.
+- Namuna personaj (Maru, kod bilan chizilgan test figura): 38 qism -> `rig_build` (ko'z/og'iz maskalari, bosh burilishi, soch fizikasi) -> `hello.mp4` (13 s) va `clearing.mp4` (78 s, sakura sahnasi).
+- Muhim: bu Python skriptlar uchun `C:\Users\UZLIDER\soma ai studio\tools\blender-5.3.1\5.3\python\bin\python.exe` ishlatiladi (numpy+PIL bor); `where python` topadigan WindowsApps nusxasi ishlamaydi.
+
+### Muvaffaqiyat: #ислам uslubi HyperFrames'da klonlandi
+- `islamic-animation\fil-episode`: `fil-episode.mp4` - 720x1280, 30 fps, 38 s, 1140 kadr, H.264+AAC (3.9 MB). Uslub: to'q feruza fon, oltin ramka, arabcha sarlavha, tekis illustratsiya, pastki subtitr, crossfade + sekin zoom.
+- Reference: `#ислам (2).mp4` (91 s, 720x1280) - uslub kadrlari bo'yicha o'lchandi.
+
+### Xato: osilib qolgan ffmpeg butun mashinani band qildi
+- Sahna-deteksiya buyrug'i vaqt limitidan oshgach jarayon fonda qoldi (~11 GB RAM). Keyingi har bir buyruq timeout bo'ldi, hatto `tasklist`.
+- Saboq: og'ir video analizdan oldin jarayonlarni tekshirish va faqat PID bo'yicha o'ldirish; ikkita ffmpeg'ni bitta buyruqda zanjir qilmaslik; `-an` va kichik `scale` bilan ishlash.
+
+### Xato: brauzer '#' li fayl nomini ocha olmaydi
+- `#ислам (2).mp4` brauzerda xato berdi: `#` URL'da fragment boshlaydi. Saboq: faylni ASCII nomli nusxaga ko'chirib ochish (`islam_reference.mp4`).
+
+### Eslatma: hyperframes render va check "exit code 1" bilan tugaydi
+- Muvaffaqiyatli render ham exit 1 qaytaradi - natijani satrlar bo'yicha baholash: "Render complete", "100%", MP4 yo'li. Xuddi shu Blender'da ham shunday.
+
+### Yangilandi: premyera endi API bilan ISHLAYDI
+- 2026-12-16: EN kanalda live ruxsati yoqilgan - `liveBroadcasts.insert` + `bind` muvaffaqiyatli o'tdi (avval 403 liveStreamingNotEnabled edi).
+- Fatiha EN (`aVZxBZOWjds`) premyera `oJGnt2uSkGc`, Tawakkul EN (`-N1Z8S4KLRU`) premyera `UBvQP_7ln0M`.
+- publishAt ni tozalash: `videos.update` da `status.publishAt: null` yuborilsa tozalanadi (`scripts\yt-clear-publishat.mjs`). Javob eski qiymatni ko'rsatishi mumkin - keyin GET bilan tekshirish kerak.
+- Bir kanalda bir vaqtda bitta live bo'ladi: premyeralarni kamida video davomiyligicha farq bilan qo'yish kerak.
+
+### 2026-12-19: Qibla EN (16:9) — Chatterbox klon ovoz + QA 1-bosqich saboqlari
+- Chatterbox batch (`scripts/local-tts-batch.py`) 35 satr / 608 so'z: jami gen 2364 s (39 daq), xom audio 188.1 s (o'rtacha 194 wpm). Surf: `--expect 35`, resume mavjud >8 KB wavlardan; har faqat server restartida `scripts/start-qibla-tts.ps1` qayta ishga tushiradi (guard automation).
+- Miks uslubi (`scripts/build-qibla-en.mjs`): LEAD 30 kadr (1.0 s) + GAP 21 kadr (0.7 s) + TAIL 120 kadr (4.0 s), asosiy `atempo 0.76` → 147 wpm; eff tezligi >165 wpm bo'lgan satrlar avtomatik yana sekinlashtiriladi (33: 0.63, 34: 0.70, 23: 0.74) → 8355 kadr = 4:39. Natijani `scripts/check-qibla-mix.py` (Whisper) bilan tekshirish: match 0.85–0.97 (farqlar ASR imlosi: qibla→kebla/keyblow, mihrab→mirab).
+- XATO (topildi va tuzatildi): `useCurrentFrame()` TransitionSeries.Sequence ichida LOKAL kadr qaytaradi — "yulduz otilishi" (shooting star) markaziy sahnada sarlavha ustidan chiqib ketgan edi. Yechim: yulduz otilishini faqat yuqori-o'ng hoshiya zonasida (y 105–165, x 1610–1900) uchirish.
+- XATO: deterministik katta yulduzlar (`STARS`) markaziy zonada matn ustiga tushardi (kicker "M", CTA kicker). Yechim: `big` faqat x<280 || x>1640 || y<96 || y>930 da.
+- Vizual QA: `critic` subagent 2 bosqichda (v1→v2) 12 still bo'yicha; tuzatildi: TwoMihrabs (dublikat matn, kesilgan ikonkalar, xira doira), PrayerFigure (salla+qo'l+yoy strelka), Opposite (B bosh uzilishi, EARTH/QIBLA yorliqlari), Astrolabe (alidadasi obod ichida, osma halqa bo'yni), ayah (lineHeight 1.72, arSize 70, manba chipida romb yulduz), center ArtBlock 780px, SkyOnly (taqiq chiziqlari ikonka ichida), SrcChip.
+- Disk: render paytida `%TEMP%\remotion-webpack-bundle-*` har safar ~366 MB yig'ib boradi — bulutsiz lokalda har partiyadan oldin o'chirish kerak (ENOSPC saboqlari: `out\ramadan-en-dub*.mp4` 778 MB × 2 o'chirildi, 1.7 GB bo'shadi).
