@@ -866,6 +866,8 @@ const FatihaEnLong: React.FC = () => (
 // «Ramadan» - inglizcha uzun format 16:9; sahnalar ovoz vaqtlariga moslangan.
 import {RAM_SCENES, RAM_SLOTS, RAM_TRANS} from './ramadanEnScenes';
 import {RAM_TOTAL} from './ramadanEnTiming';
+import {QiblaEnLong} from './QiblaEn';
+import {QIBLA_TOTAL} from './qiblaEnTiming';
 
 const RAM_TRANS_SET: Array<() => any> = [
   () => dissolve({intensity: 1.3, lineWidth: 1.2}),
@@ -943,7 +945,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ShukrRuV2" component={ShukrRuV2} durationInFrames={SHUKR_RU_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="FatihaRu" component={FatihaRuLong} durationInFrames={FAT_RU_TOTAL} fps={FPS} width={1920} height={1080} />
     <Composition id="FatihaEn" component={FatihaEnLong} durationInFrames={FATIHA_EN_TOTAL} fps={FPS} width={1920} height={1080} />
-    <Composition id="RamadanEn" component={RamadanEnLong} durationInFrames={RAM_TOTAL} fps={FPS} width={1920} height={1080} />    <Composition id="TavbaRuV2" component={TavbaRuV2} durationInFrames={TAVBA_RU_TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="RamadanEn" component={RamadanEnLong} durationInFrames={RAM_TOTAL} fps={FPS} width={1920} height={1080} />
+    <Composition id="QiblaEn" component={QiblaEnLong} durationInFrames={QIBLA_TOTAL} fps={FPS} width={1920} height={1080} />
+    <Composition id="TavbaRuV2" component={TavbaRuV2} durationInFrames={TAVBA_RU_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="DuoRuV2" component={DuoRuV2} durationInFrames={DUO_RU_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="SabrRuV2" component={SabrRuV2} durationInFrames={SABR_RU_TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="ShukrIdV2" component={ShukrIdV2} durationInFrames={SHUKR_RU_TOTAL} fps={FPS} width={W} height={H} />
