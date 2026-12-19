@@ -43,7 +43,7 @@ const KaabaMini: React.FC<{x: number; y: number; s?: number; c?: string}> = ({x,
 
 const Person: React.FC<{x: number; y: number; s?: number; c?: string}> = ({x, y, s = 1, c = CREAM}) => (
   <g transform={`translate(${x},${y}) scale(${s})`} fill={c}>
-    <circle cy={-70} r={14} />
+    <circle cy={-64} r={15} />
     <path d="M-20,0 Q-20,-46 0,-52 Q20,-46 20,0 Z" />
     <path d="M-20,-38 L-34,-8 M20,-38 L34,-8" stroke={c} strokeWidth={7} strokeLinecap="round" fill="none" />
   </g>
@@ -118,9 +118,9 @@ export const GlobeMecca: React.FC<A> = ({n}) => {
       ))}
       {[0, 1, 2].map((p) => {
         const t = (n / 48 + p / 3) % 1;
-        return <circle key={p} cx={mx} cy={my} r={10 + t * 64} fill="none" stroke={GOLD2} strokeWidth={2.2} opacity={(1 - t) * 0.7} />;
+        return <circle key={p} cx={mx} cy={my} r={8 + t * 44} fill="none" stroke={GOLD2} strokeWidth={2} opacity={(1 - t) * 0.42} />;
       })}
-      <circle cx={mx} cy={my} r={22} fill={GOLD2} opacity={0.18 + 0.08 * Math.sin(n / 12)} />
+      <circle cx={mx} cy={my} r={15} fill={GOLD2} opacity={0.18 + 0.08 * Math.sin(n / 12)} />
       <KaabaMini x={mx} y={my - 6} s={0.3} />
       {Array.from({length: 16}, (_, i) => {
         const a = (i / 16) * Math.PI * 2 + 0.18;
@@ -184,28 +184,38 @@ export const KaabaArrow: React.FC<A> = ({n}) => (
 
 // 3. Namoz o'qiyotgan qomat — yuzi qiblaga burilgan
 export const PrayerFigure: React.FC<A> = ({n}) => {
-  const br = Math.sin(n / 26) * 2;
-  const rays = [-30, 0, 30];
+  const br = Math.sin(n / 26) * 2.2;
+  const p = ease(prog(n, 18, 62));
   return (
     <g>
-      <circle cx={566} cy={140} r={86} fill="rgba(247,212,136,0.1)" />
-      {rays.map((d, i) => {
-        const a = ((-72 + d) * Math.PI) / 180;
-        const l = 132 + 12 * Math.sin(n / 16 + i);
-        return <line key={i} x1={566} y1={140} x2={566 + Math.cos(a) * l} y2={140 + Math.sin(a) * l} stroke={GOLD2} strokeWidth={4.5} strokeLinecap="round" opacity={0.55} />;
+      {/* shafaq yulduzi — nurlar halo ichida */}
+      <circle cx={560} cy={150} r={94} fill="rgba(247,212,136,0.10)" />
+      {Array.from({length: 8}, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 + n / 90;
+        const l1 = 78 + 5 * Math.sin(n / 16 + i);
+        return <line key={i} x1={560 + Math.cos(a) * 54} y1={150 + Math.sin(a) * 54} x2={560 + Math.cos(a) * l1} y2={150 + Math.sin(a) * l1} stroke={GOLD2} strokeWidth={3.6} strokeLinecap="round" opacity={0.5} />;
       })}
-      <Star8 x={566} y={140} r={50} c={GOLD} o={0.92} rot={n * 0.5} />
-      <circle cx={566} cy={140} r={24} fill={GOLD2} opacity={0.8 + 0.2 * Math.sin(n / 14)} />
+      <Star8 x={560} y={150} r={38} c={GOLD} o={0.92} rot={n * 0.45} />
+      <circle cx={560} cy={150} r={13} fill={GOLD2} opacity={0.85 + 0.15 * Math.sin(n / 14)} />
+      {/* qibla yo'nalishi */}
+      <ArrowLine x1={386} y1={306} x2={498} y2={306} c={GOLD} w={4} p={p} o={0.85} dash="2 12" head={17} />
+      {/* yer chizig'i va halqalar */}
       <line x1={64} y1={452} x2={700} y2={452} stroke={GOLD} strokeWidth={2.6} opacity={0.6} />
       {[0, 1, 2].map((r) => (
         <ellipse key={r} cx={270} cy={452} rx={180 - r * 36} ry={28 - r * 6} fill="none" stroke={GOLD} strokeWidth={1.4} opacity={0.34 - r * 0.07} />
       ))}
+      {/* qomat: xalat, salla, buklangan qo'llar */}
       <g transform="translate(270,452)">
-        <ellipse cx={0} cy={4} rx={78} ry={12} fill="rgba(0,0,0,0.45)" />
-        <path d={`M-60,0 Q-56,${-150 + br} -30,${-198 + br} Q-14,${-216 + br} 0,${-216 + br} Q14,${-216 + br} 30,${-198 + br} Q56,${-150 + br} 60,0 Z`} fill={CREAM} opacity={0.93} />
-        <path d={`M-26,${-200 + br} L-26,${-150 + br} M26,${-200 + br} L26,${-150 + br}`} stroke={INK} strokeWidth={4} opacity={0.3} />
-        <circle cy={-252 + br} r={34} fill={CREAM} />
-        <path d={`M-37,${-256 + br} Q0,${-314 + br} 37,${-256 + br} Q0,${-284 + br} -37,${-256 + br} Z`} fill={GOLD} opacity={0.9} />
+        <ellipse cx={0} cy={4} rx={82} ry={12} fill="rgba(0,0,0,0.45)" />
+        <path d={`M-62,0 Q-58,-116 -34,-186 Q-16,-214 0,-216 Q16,-214 34,-186 Q58,-116 62,0 Z`} fill={CREAM} opacity={0.95} />
+        <path d="M-34,-174 Q-40,-134 -30,-112 M34,-174 Q40,-134 30,-112" fill="none" stroke={INK} strokeWidth={5} opacity={0.22} strokeLinecap="round" />
+        <path d="M-30,-112 Q0,-98 30,-112" fill="none" stroke={INK} strokeWidth={5} opacity={0.22} strokeLinecap="round" />
+        <circle cy={-244 + br} r={28} fill={CREAM} />
+        <g transform={`translate(0,${-250 + br}) rotate(4)`}>
+          <ellipse cx={0} cy={-14} rx={37} ry={24} fill={CREAM} />
+          <path d="M-36,-22 Q0,-40 36,-22 L36,-12 Q0,-28 -36,-12 Z" fill={GOLD} opacity={0.92} />
+          <rect x={27} y={-18} width={11} height={34} rx={5} fill={GOLD} opacity={0.82} transform="rotate(-14 32 -1)" />
+        </g>
       </g>
     </g>
   );
@@ -473,7 +483,8 @@ export const Astrolabe: React.FC<A> = ({n}) => {
   const rot = n * 0.35;
   return (
     <g>
-      <circle cx={cx} cy={50} r={22} fill="none" stroke={GOLD} strokeWidth={5} />
+      <circle cx={cx} cy={52} r={22} fill="none" stroke={GOLD} strokeWidth={5} />
+      <rect x={cx - 7} y={68} width={14} height={32} rx={3} fill={GOLD} />
       <circle cx={cx} cy={cy} r={r} fill="#0A1538" stroke={GOLD} strokeWidth={5} />
       <circle cx={cx} cy={cy} r={r - 16} fill="none" stroke={GOLD} strokeWidth={1.4} opacity={0.7} />
       {Array.from({length: 72}, (_, i) => {
@@ -500,9 +511,9 @@ export const Astrolabe: React.FC<A> = ({n}) => {
       </g>
       {/* alidade */}
       <g transform={`rotate(${-n * 0.6 + 28} ${cx} ${cy})`}>
-        <rect x={cx - r + 2} y={cy - 4} width={2 * r - 4} height={8} rx={4} fill={CREAM} opacity={0.6} />
-        <circle cx={cx - r + 12} cy={cy} r={7} fill={GOLD2} />
-        <circle cx={cx + r - 12} cy={cy} r={7} fill={GOLD2} />
+        <rect x={cx - r + 24} y={cy - 4} width={2 * r - 48} height={8} rx={4} fill={CREAM} opacity={0.6} />
+        <circle cx={cx - r + 28} cy={cy} r={6} fill={GOLD2} />
+        <circle cx={cx + r - 28} cy={cy} r={6} fill={GOLD2} />
       </g>
       <circle cx={cx} cy={cy} r={13} fill={GOLD} stroke={INK} strokeWidth={3} />
       <Star8 x={680} y={100} r={9} c={BLUE} o={0.75} rot={n * 0.4} />
@@ -612,9 +623,9 @@ export const GreatCircle: React.FC<A> = ({n}) => {
       <path d={`M${ax.toFixed(1)},${ay.toFixed(1)} Q${(cx + 10).toFixed(1)},${(cy - r * 1.02).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`} fill="none" stroke={GOLD2} strokeWidth={5.5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
       <circle cx={ax} cy={ay} r={11} fill={GOLD2} />
       <circle cx={bx} cy={by} r={11} fill={GOLD2} />
-      <Label x={ax - 26} y={ay + 34} size={22} c={CREAM} ls={0}>A</Label>
-      <Label x={bx + 26} y={by - 22} size={22} c={CREAM} ls={0}>B</Label>
-      <Label x={380} y={490} size={20} c={BLUE}>GREAT-CIRCLE ARC</Label>
+      <Label x={ax + 28} y={ay + 40} size={22} c={CREAM} ls={0}>A</Label>
+      <Label x={bx + 28} y={by - 22} size={22} c={CREAM} ls={0}>B</Label>
+      <Label x={380} y={494} size={24} c={BLUE}>GREAT-CIRCLE ARC</Label>
     </g>
   );
 };
@@ -702,7 +713,7 @@ export const Opposite: React.FC<A> = ({n}) => {
       <ellipse cx={cx} cy={cy} rx={r * 0.42} ry={r} fill="none" stroke={GOLD} strokeWidth={1} opacity={0.35} />
       <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.3} fill="none" stroke={GOLD} strokeWidth={1} opacity={0.35} />
       <KaabaMini x={380} y={cy + 4} s={0.62} />
-      <circle cx={380} cy={cy} r={58} fill={GOLD2} opacity={0.12 + 0.05 * Math.sin(n / 12)} />
+      <circle cx={380} cy={cy} r={52} fill="none" stroke={GOLD2} strokeWidth={1.6} strokeDasharray="4 8" opacity={0.5} />
       {/* A — tepada, pastga qarab */}
       <Person x={380} y={84} s={0.78} c={CREAM} />
       <ArrowLine x1={380} y1={128} x2={380} y2={128 + 50 * p} c={GOLD2} w={6} p={p} head={18} />
@@ -713,8 +724,6 @@ export const Opposite: React.FC<A> = ({n}) => {
       <ArrowLine x1={380} y1={410} x2={380} y2={410 - 50 * p} c={BLUE} w={6} p={p} head={18} />
       <Label x={270} y={92} size={24} c={CREAM} ls={0}>A</Label>
       <Label x={270} y={462} size={24} c={BLUE} ls={0}>B</Label>
-      <Label x={640} y={236} size={18} c={BLUE}>EARTH</Label>
-      <Label x={640} y={268} size={18} c={GOLD2}>QIBLA</Label>
       <Star8 x={92} y={110} r={9} c={BLUE} o={0.7} rot={n * 0.4} />
       <Star8 x={684} y={420} r={8} c={GOLD} o={0.6} rot={-n * 0.3} />
     </g>
@@ -838,28 +847,30 @@ export const TwoMihrabs: React.FC<A> = ({n}) => {
   return (
     <g>
       <rect x={50} y={60} width={660} height={400} rx={8} fill="rgba(9,16,44,0.85)" stroke={GOLD} strokeWidth={2.4} />
-      {[190, 570].map((cx, i) => {
+      <rect x={64} y={74} width={632} height={372} rx={4} fill="none" stroke={GOLD} strokeWidth={1} strokeDasharray="5 9" opacity={0.4} />
+      {[0, 1].map((i) => {
+        const cx = i === 0 ? 190 : 570;
         const active = i === 1;
+        const c = active ? GOLD2 : GOLD;
         return (
           <g key={cx}>
-            <path d={`M${cx - 108},430 V240 Q${cx},110 ${cx + 108},240 V430 Z`} fill={active ? '#0C1A46' : 'rgba(4,8,24,0.92)'} stroke={active ? GOLD2 : GOLD} strokeWidth={active ? 5 : 3} />
-            <path d={`M${cx - 84},430 V246 Q${cx},152 ${cx + 84},246 V430 Z`} fill="none" stroke={active ? GOLD2 : GOLD} strokeWidth={2} strokeDasharray="6 8" opacity={0.7} />
-            <rect x={cx - 70} y={404} width={140} height={14} rx={4} fill="rgba(233,180,76,0.3)" />
+            <path d={`M${cx - 108},436 V244 Q${cx},118 ${cx + 108},244 V436 Z`} fill={active ? '#102350' : '#0C1836'} stroke={c} strokeWidth={active ? 5 : 3.2} />
+            <path d={`M${cx - 84},430 V250 Q${cx},160 ${cx + 84},250 V430 Z`} fill="none" stroke={c} strokeWidth={2} strokeDasharray="6 8" opacity={0.6} />
+            <circle cx={cx} cy={292} r={56} fill={active ? GOLD2 : GOLD} opacity={active ? 0.13 + 0.05 * Math.sin(n / 14) : 0.07} />
+            {/* yo'nalish strelkasi: chap mihrab chapga, o'ng mihrab o'ngga */}
+            {active ? (
+              <ArrowLine x1={cx - 52} y1={330} x2={cx + 56} y2={330} c={GOLD2} w={5} p={p} head={18} />
+            ) : (
+              <ArrowLine x1={cx + 52} y1={330} x2={cx - 56} y2={330} c={GOLD} w={4.5} p={p} head={18} />
+            )}
+            <rect x={cx - 70} y={408} width={140} height={14} rx={4} fill="rgba(233,180,76,0.3)" />
           </g>
         );
       })}
-      {/* left: Jerusalem arrow + dome icon */}
-      <ArrowLine x1={190} y1={220} x2={84} y2={220} c={GOLD} w={4.5} p={1} />
-      <path d="M50,170 Q72,140 94,170 Z" fill="none" stroke={GOLD} strokeWidth={3} />
-      <rect x={58} y={170} width={28} height={26} fill="none" stroke={GOLD} strokeWidth={2.4} />
-      <Label x={190} y={92} size={20} c={GOLD}>JERUSALEM</Label>
-      {/* right: Mecca arrow + kaaba */}
-      <ArrowLine x1={570} y1={220} x2={570 + 104 * p} y2={220} c={GOLD2} w={5} p={p} />
-      <KaabaMini x={692} y={240} s={0.42} />
-      <circle cx={570} cy={268} r={92} fill={GOLD2} opacity={0.09 + 0.05 * Math.sin(n / 14)} />
-      <Label x={570} y={92} size={20} c={GOLD2}>MECCA</Label>
-      <line x1={380} y1={96} x2={380} y2={430} stroke={GOLD} strokeWidth={1.4} strokeDasharray="3 10" opacity={0.5} />
-      <Label x={380} y={492} size={19} c={BLUE}>THE DIRECTION CHANGED WITHIN THE PROPHET’S LIFETIME</Label>
+      <Label x={190} y={102} size={20} c={GOLD}>JERUSALEM</Label>
+      <Label x={570} y={102} size={20} c={GOLD2}>MECCA</Label>
+      <line x1={380} y1={112} x2={380} y2={430} stroke={GOLD} strokeWidth={1.4} strokeDasharray="3 10" opacity={0.5} />
+      <Label x={380} y={496} size={20} c={BLUE}>JERUSALEM → MECCA</Label>
     </g>
   );
 };
@@ -1192,20 +1203,22 @@ export const SkyOnly: React.FC<A> = ({n}) => {
       ))}
       {/* constellation line: question shape made of stars (simple zigzag) */}
       <polyline points="220,60 370,110 480,190 300,210 90,90" fill="none" stroke={GOLD} strokeWidth={1.8} strokeDasharray="3 8" opacity={0.55} />
-      {/* figure on the ground looking up */}
-      <Person x={380} y={470} s={1.25} c={CREAM} />
-      <line x1={398} y1={404} x2={446} y2={356} stroke={CREAM} strokeWidth={8} strokeLinecap="round" />
+      {/* figure on the ground looking up, staff in hand */}
+      <Person x={372} y={470} s={1.25} c={CREAM} />
+      <line x1={414} y1={460} x2={468} y2={352} stroke={CREAM} strokeWidth={7} strokeLinecap="round" />
       {/* crossed-out phone & compass */}
       <g transform="translate(96,446)">
         <rect x={-26} y={-42} width={52} height={84} rx={10} fill="none" stroke={ROSE} strokeWidth={3} />
-        <line x1={-36} y1={-52} x2={36} y2={52} stroke={ROSE} strokeWidth={5} strokeLinecap="round" />
-        <Label x={0} y={78} size={15} c={ROSE} ls={2}>NO PHONE</Label>
+        <line x1={-27} y1={-43} x2={27} y2={43} stroke={INK} strokeWidth={11} strokeLinecap="round" />
+        <line x1={-27} y1={-43} x2={27} y2={43} stroke={ROSE} strokeWidth={5} strokeLinecap="round" />
+        <Label x={0} y={80} size={19} c={ROSE} ls={2}>NO PHONE</Label>
       </g>
       <g transform="translate(664,446)">
         <circle r={34} fill="none" stroke={ROSE} strokeWidth={3} />
         <polygon points="0,-24 -5,0 0,8 5,0" fill={ROSE} opacity={0.8} />
-        <line x1={-42} y1={-42} x2={42} y2={42} stroke={ROSE} strokeWidth={5} strokeLinecap="round" />
-        <Label x={0} y={70} size={15} c={ROSE} ls={2}>NO COMPASS</Label>
+        <line x1={-29} y1={-29} x2={29} y2={29} stroke={INK} strokeWidth={11} strokeLinecap="round" />
+        <line x1={-29} y1={-29} x2={29} y2={29} stroke={ROSE} strokeWidth={5} strokeLinecap="round" />
+        <Label x={0} y={72} size={19} c={ROSE} ls={2}>NO COMPASS</Label>
       </g>
     </g>
   );

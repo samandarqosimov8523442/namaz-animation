@@ -76,7 +76,11 @@ const STARS = Array.from({length: 96}, (_, i) => {
   const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
   const r2 = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1;
   const r3 = Math.abs(Math.sin(i * 39.425) * 9341.77) % 1;
-  return {x: 30 + r1 * (W - 60), y: 20 + r2 * (H - 40), r: 0.9 + r3 * 2.1, ph: r1 * 6.28, big: i % 8 === 0, blue: i % 5 === 0};
+  const x = 30 + r1 * (W - 60);
+  const y = 20 + r2 * (H - 40);
+  // Katta yulduzlar faqat hoshiya zonasida — matn ustiga tushmasin
+  const inText = x > 280 && x < 1640 && y > 96 && y < 930;
+  return {x, y, r: 0.9 + r3 * 2.1, ph: r1 * 6.28, big: i % 8 === 0 && !inText, blue: i % 5 === 0};
 });
 
 const Kicker: React.FC<{t?: string; c: string; f: number; center?: boolean}> = ({t, c, f, center}) => {
@@ -130,10 +134,9 @@ const SrcChip: React.FC<{t?: string; c: string; soft: string; f: number; delay?:
   if (!t) return null;
   const a = easeOut(prog(f, delay, delay + 18));
   return (
-    <div style={{marginTop: 26, display: 'inline-flex', alignItems: 'center', gap: 10, fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 23, letterSpacing: 1.6, color: c, background: 'rgba(5,8,26,0.6)', border: `2px solid ${c}`, borderRadius: 999, padding: '10px 26px', opacity: a, transform: `translateY(${(1 - a) * 12}px)`}}>
-      <svg width={16} height={16} viewBox="-10 -10 20 20"><polygon points={star4(9)} fill={c} /></svg>
+    <div style={{marginTop: 26, display: 'inline-flex', alignItems: 'center', gap: 12, fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 23, letterSpacing: 1.6, color: c, background: 'rgba(5,8,26,0.6)', border: `2px solid ${c}`, borderRadius: 999, padding: '10px 26px', opacity: a, transform: `translateY(${(1 - a) * 12}px)`}}>
+      <svg width={18} height={18} viewBox="-10 -10 20 20" style={{flex: '0 0 auto'}}><polygon points="0,-9 2.6,-2.6 9,0 2.6,2.6 0,9 -2.6,2.6 -9,0 -2.6,-2.6" fill={c} /></svg>
       {t}
-      <span style={{width: 22, height: 2}} />
     </div>
   );
 };
@@ -228,20 +231,20 @@ export const QiblaScene: React.FC<{s: QScene; dur: number}> = ({s, dur}) => {
   } else if (s.layout === 'center') {
     content = (
       <>
-        <Halo cx={960} cy={710} r={380} soft={tone.soft} />
+        <Halo cx={960} cy={700} r={400} soft={tone.soft} />
         <div style={{position: 'absolute', left: 200, top: 124, width: 1520, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
           <Kicker t={s.kicker} c={c} f={f} center />
           <Headline t={s.big} f={f} size={fitFont(s.big ?? '', 1420, 86)} align="center" />
           <Body t={s.text} f={f} size={32} align="center" delay={28} maxW={1280} />
           <SrcChip t={s.src} c={c} soft={tone.soft} f={f} />
         </div>
-        <ArtBlock Art={Art} left={590} top={474} w={740} f={f} delay={10} />
+        <ArtBlock Art={Art} left={570} top={452} w={780} f={f} delay={10} />
       </>
     );
   } else if (s.layout === 'ayah') {
     const lines = (s.arabic ?? '').split('\n');
     const maxLen = Math.max(...lines.map((l) => l.length), 1);
-    const arSize = Math.min(76, 1500 / (maxLen * 0.5));
+    const arSize = Math.min(70, 1500 / (maxLen * 0.5));
     const bigSize = fitFont(s.big ?? '', 1400, 64);
     content = (
       <>
@@ -260,7 +263,7 @@ export const QiblaScene: React.FC<{s: QScene; dur: number}> = ({s, dur}) => {
         </svg>
         <div style={{position: 'absolute', left: 210, width: 1500, top: 142, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'}}>
           <Kicker t={s.kicker} c={c} f={f} center />
-          <div style={{direction: 'rtl', fontFamily: '"Amiri", serif', fontSize: arSize, lineHeight: 1.55, color: GOLD_TXT, textShadow: '0 0 34px rgba(244,193,93,0.4)', opacity: enter, transform: `scale(${0.95 + 0.05 * enter})`}}>
+          <div style={{direction: 'rtl', fontFamily: '"Amiri", serif', fontSize: arSize, lineHeight: 1.72, color: GOLD_TXT, textShadow: '0 0 34px rgba(244,193,93,0.4)', opacity: enter, transform: `scale(${0.95 + 0.05 * enter})`}}>
             {lines.map((ln, i) => (
               <div key={i} style={{opacity: easeOut(prog(f, 8 + i * 8, 28 + i * 8)), whiteSpace: 'nowrap'}}>
                 {ln}
@@ -305,7 +308,7 @@ export const QiblaScene: React.FC<{s: QScene; dur: number}> = ({s, dur}) => {
             </svg>
             {s.button}
           </div>
-          <Body t={s.text} f={f} size={33} align="center" delay={40} maxW={1100} />
+          <Body t={s.text} f={f} size={34} align="center" delay={40} maxW={1100} color="rgba(245,236,216,0.96)" />
         </div>
       </>
     );
@@ -341,9 +344,9 @@ export const QiblaScene: React.FC<{s: QScene; dur: number}> = ({s, dur}) => {
       {/* yulduz otilishi */}
       {shoot >= 0 && (
         <svg width={W} height={H} style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
-          <g transform={`translate(${(1640 - shoot * 460).toFixed(1)},${(130 + shoot * 200).toFixed(1)}) rotate(${((Math.atan2(200, 460) * 180) / Math.PI).toFixed(1)})`} opacity={Math.sin(shoot * Math.PI)}>
-            <line x1={0} y1={0} x2={-150} y2={0} stroke="#FFF2C9" strokeWidth={3} strokeLinecap="round" />
-            <polygon points={star4(11)} fill="#FFF2C9" />
+          <g transform={`translate(${(1904 - shoot * 190).toFixed(1)},${(108 + shoot * 44).toFixed(1)}) rotate(13)`} opacity={Math.sin(shoot * Math.PI)}>
+            <line x1={0} y1={0} x2={-100} y2={0} stroke="#FFF2C9" strokeWidth={3} strokeLinecap="round" />
+            <polygon points={star4(8)} fill="#FFF2C9" />
           </g>
         </svg>
       )}
