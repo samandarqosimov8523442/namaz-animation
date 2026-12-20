@@ -879,28 +879,43 @@ const RAM_TRANS_SET: Array<() => any> = [
   () => clockWipe({width: 1920, height: 1080}),
   () => filmBurn({} as any),
 ];
-const RamadanEnLong: React.FC = () => (
-  <Fonts>
-    <AbsoluteFill style={{background: '#05070D'}}>
-      <Audio src={staticFile('voice-en-ramadan.mp3')} />
-      <TransitionSeries>
-        {RAM_SCENES.map((s, i) => (
-          <React.Fragment key={i}>
-            <TransitionSeries.Sequence durationInFrames={RAM_SLOTS[i]}>
-              <LongScene s={s} dur={RAM_SLOTS[i]} isCta={i === RAM_SCENES.length - 1} lang="en" />
-            </TransitionSeries.Sequence>
-            {i < RAM_SCENES.length - 1 && (
-              <TransitionSeries.Transition
-                presentation={RAM_TRANS_SET[i % RAM_TRANS_SET.length]()}
-                timing={linearTiming({durationInFrames: RAM_TRANS})}
-              />
-            )}
-          </React.Fragment>
-        ))}
-      </TransitionSeries>
-    </AbsoluteFill>
-  </Fonts>
-);
+const RamadanEnLong: React.FC = () => {
+  const f = useCurrentFrame();
+  const zoom = 1 + 0.05 * (f / RAM_TOTAL); // sekin global zoom: sahna "muzlab" qolmaydi
+  const ty = -12 * (f / RAM_TOTAL);
+  const Drift: React.FC<{dur: number; seed: number; children: React.ReactNode}> = ({dur, seed, children}) => {
+    const lf = useCurrentFrame(); // TransitionSeries.Sequence ichida lokal kadr
+    const k = Math.min(1, Math.max(0, lf / Math.max(1, dur)));
+    const s = seed % 2 === 0 ? 1 + 0.035 * k : 1.035 - 0.035 * k;
+    return <AbsoluteFill style={{transform: `scale(${s.toFixed(5)})`, transformOrigin: seed % 3 === 0 ? '40% 45%' : '60% 50%'}}>{children}</AbsoluteFill>;
+  };
+  return (
+    <Fonts>
+      <AbsoluteFill style={{background: '#05070D'}}>
+        <Audio src={staticFile('voice-en-ramadan.mp3')} />
+        <AbsoluteFill style={{transform: `scale(${zoom.toFixed(5)}) translateY(${ty.toFixed(2)}px)`, transformOrigin: '50% 50%'}}>
+          <TransitionSeries>
+            {RAM_SCENES.map((s, i) => (
+              <React.Fragment key={i}>
+                <TransitionSeries.Sequence durationInFrames={RAM_SLOTS[i]}>
+                  <Drift dur={RAM_SLOTS[i]} seed={i}>
+                    <LongScene s={s} dur={RAM_SLOTS[i]} isCta={i === RAM_SCENES.length - 1} lang="en" />
+                  </Drift>
+                </TransitionSeries.Sequence>
+                {i < RAM_SCENES.length - 1 && (
+                  <TransitionSeries.Transition
+                    presentation={RAM_TRANS_SET[i % RAM_TRANS_SET.length]()}
+                    timing={linearTiming({durationInFrames: RAM_TRANS})}
+                  />
+                )}
+              </React.Fragment>
+            ))}
+          </TransitionSeries>
+        </AbsoluteFill>
+      </AbsoluteFill>
+    </Fonts>
+  );
+};
 
 export const RemotionRoot: React.FC = () => (
   <>

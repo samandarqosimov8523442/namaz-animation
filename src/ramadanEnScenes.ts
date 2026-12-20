@@ -49,7 +49,7 @@ const ROWS: Row[] = [
   {art: '', big: 'SUBSCRIBE\nTO ISLAM\nACADEMY', accent: 'ISLAM\nACADEMY', button: 'SUBSCRIBE', text: 'New videos every week', tone: 'gold'},
 ];
 
-export const RAM_TRANS = 20;
+export const RAM_TRANS = 10;
 
 // Har sahna o'z satri boshlanishida ochilishi uchun slot uzunliklari:
 // start[i+1] = start[i] + slot[i] - TRANS  =>  slot[i] = start[i+1] - start[i] + TRANS
