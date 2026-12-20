@@ -50,9 +50,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: out/cloud-parts-${{ inputs.composition }}
-          key: parts-${{ inputs.composition }}-${{ github.run_id }}
+          key: parts-${{ inputs.composition }}-${{ github.sha }}-${{ github.run_id }}
           restore-keys: |
-            parts-${{ inputs.composition }}-
+            parts-${{ inputs.composition }}-${{ github.sha }}-
 
       - name: Render
         env:
