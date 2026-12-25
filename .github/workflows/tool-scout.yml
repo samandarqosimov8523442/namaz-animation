@@ -1,0 +1,26 @@
+name: Tool Scout
+
+on:
+  schedule:
+    - cron: "0 * * * *" # har soat
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scout releases
+        run: node scripts/scout-tools.mjs
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tool-scout-report
+          path: out/tool-scout-report.md
+          retention-days: 30
