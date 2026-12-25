@@ -1,0 +1,47 @@
+name: Ramadan TTS (Chatterbox)
+
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: "Comma-separated langs (es,it,ja,ko,pl,pt,nl)"
+        required: false
+        default: "es,it,ja,ko,pl,pt"
+
+permissions:
+  contents: read
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [es, it, ja, ko, pl, pt]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install chatterbox-tts torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install chatterbox-tts
+      - name: Prepare inputs
+        run: |
+          mkdir -p out voice
+          cp tts/clone-ref.wav out/clone-ref.wav
+          cp tts/ramadan-translations.json voice/ramadan-translations.json
+          cp tts/ramadan-en.json voice/ramadan-en.json
+      - name: Generate
+        run: |
+          python scripts/local-tts-batch.py --lang ${{ matrix.lang }} --json voice/ramadan-translations.json --ref out/clone-ref.wav --clips out/chatterbox-${{ matrix.lang }} --expect 30
+      - name: Upload wavs
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatterbox-${{ matrix.lang }}
+          path: out/chatterbox-${{ matrix.lang }}/*.wav
+          retention-days: 7
